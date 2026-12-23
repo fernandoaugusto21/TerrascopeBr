@@ -21,8 +21,10 @@ Usage (the workflow passes JSON from `gh`):
         its tag does not have (nothing when there is no previous release)
     python release_name.py pulls --messages messages.json
         prints the numbers of the pull requests merged by those commits
-    python release_name.py name --releases releases.json --pulls pulls.json
-        prints the name; pulls.json is a list of {"repo", "number", "title", "branch", "body", "url"}
+    python release_name.py name --releases releases.json --pulls pulls.json [--force-version 0.9.1]
+        prints the name; pulls.json is a list of {"repo", "number", "title", "branch", "body", "url"};
+        --force-version names it with that version instead of the next one (it must be higher
+        than every earlier release's)
     python release_name.py notes --pulls pulls.json --version 0.9.1 [--install URL] [--linux-asset FILE ...]
         prints the release notes (Markdown)
 """
@@ -32,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 MAX_SUMMARY = 120
@@ -122,8 +125,21 @@ def summary(titles: list[str], limit: int = MAX_SUMMARY) -> str:
     return text if len(text) <= limit else text[: limit - 1].rstrip(" +") + "…"
 
 
-def release_name(names: list[str], titles: list[str], hotfix: bool = False) -> str:
-    return f"{version_text(next_version(names, hotfix))} ({summary(titles)})"
+def forced_version(names: list[str], text: str) -> tuple[int, int]:
+    """The version asked by hand: "0.<N>" or "0.<N>.<M>", higher than every earlier release's."""
+    text = text.strip()
+    version = version_of(text) if re.fullmatch(r"0\.\d+(?:\.\d+)?", text) else None
+    if version is None:
+        raise ValueError(f"not a version like 0.13 or 0.13.1: {text!r}")
+    highest = max((v for name in names if (v := version_of(name)) is not None), default=(0, 0))
+    if version <= highest:
+        raise ValueError(f"{text} is not higher than the latest release, {version_text(highest)}")
+    return version
+
+
+def release_name(names: list[str], titles: list[str], hotfix: bool = False, force: str = "") -> str:
+    version = forced_version(names, force) if force else next_version(names, hotfix)
+    return f"{version_text(version)} ({summary(titles)})"
 
 
 def first_paragraph(body: str, limit: int = MAX_DESCRIPTION) -> str:
@@ -179,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--titles", type=Path, help="name: JSON list of titles (first version; no hotfix detection)")
     parser.add_argument("--messages", type=Path, help="pulls: JSON list of commit messages")
     parser.add_argument("--version", help="notes: the version the notes are for")
+    parser.add_argument("--force-version", default="", help="name: this version instead of the next one")
     parser.add_argument("--install", default="", help="notes: the Scoop manifest URL")
     parser.add_argument("--linux-asset", action="append", default=[], help="notes: a Linux tar.gz of the release")
     args = parser.parse_args(argv)
@@ -199,7 +216,13 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     pulls = _read(args.pulls, []) or []
     titles = [pull.get("title") or "" for pull in pulls] if args.pulls else (_read(args.titles, []) or [])
-    print(release_name([release.get("name") or "" for release in releases], titles, is_hotfix(pulls)))
+    try:
+        name = release_name([release.get("name") or "" for release in releases], titles, is_hotfix(pulls),
+                            args.force_version)
+    except ValueError as error:
+        print(f"release_name: {error}", file=sys.stderr)
+        return 2
+    print(name)
     return 0
 
 
