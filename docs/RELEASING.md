@@ -11,7 +11,7 @@ A release is one build of four packages, made together by `.github/workflows/bui
 | Terrascope (core) | `fernandoaugusto21/Terrascope` | `terrascope` | the app |
 | TerrascopeBrCore | `fernandoaugusto21/TerrascopeBrCore` | `terrascope-br-core` / `terrascope_br_core` | the shared layers (`br_global_rain`, `br_global_temp`, `br_ufs`, `br_municipios`, `br_inmet_alerts`) and the `br` weather provider; no tab |
 | TerrascopeBr (this repository, `terrascope-br` until 23/12/2026) | `fernandoaugusto21/TerrascopeBr` | `terrascope-br` / `terrascope_br` | the BRASIL tab, `br_fires`, `br_quakes` |
-| TerrascopeRmsp | `fernandoaugusto21/TerrascopeRmsp` | `terrascope-rmsp` / `terrascope_rmsp` | the GRANDE SP tab, `br_viario`, `br_radar`, `br_inundation_cge` (`br_gauges` is inactive and not registered), the `rmsp` weather provider |
+| TerrascopeRmsp | `fernandoaugusto21/TerrascopeRmsp` | `terrascope-rmsp` / `terrascope_rmsp` | the GRANDE SP tab, `br_viario`, `br_radar`, `br_pmsp_cge` (`br_gauges` is inactive and not registered), the `rmsp` weather provider |
 
 The workflow's `names` job resolves the commit of each package: this repository's own commit, and for the three others
 the commit a dispatch sent, the ref given by hand (Actions, "Windows build": `core_ref`, `brcore_ref`, `rmsp_ref`) or

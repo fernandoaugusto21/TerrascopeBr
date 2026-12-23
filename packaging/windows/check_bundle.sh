@@ -17,7 +17,7 @@ br_fires plugin:terrascope-br
 br_quakes plugin:terrascope-br
 br_viario plugin:terrascope-rmsp
 br_radar plugin:terrascope-rmsp
-br_inundation_cge plugin:terrascope-rmsp"
+br_pmsp_cge plugin:terrascope-rmsp"
 
 "$exe" --version
 "$exe" --list-tabs | tr -d '\r' | tee tabs.txt

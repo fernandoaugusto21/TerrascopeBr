@@ -21,7 +21,7 @@ LAYERS = {
     "br_inmet_alerts": "plugin:terrascope-br-core",
     "br_fires": "plugin:terrascope-br", "br_quakes": "plugin:terrascope-br",
     "br_viario": "plugin:terrascope-rmsp", "br_radar": "plugin:terrascope-rmsp",
-    "br_inundation_cge": "plugin:terrascope-rmsp",
+    "br_pmsp_cge": "plugin:terrascope-rmsp",
 }
 PACKAGES = (("terrascope-br-core", "terrascope_br_core"), ("terrascope-br", "terrascope_br"),
             ("terrascope-rmsp", "terrascope_rmsp"))
