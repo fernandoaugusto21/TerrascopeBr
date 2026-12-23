@@ -7,7 +7,7 @@ root and no extract_dir is needed. The zip must have `bin` at its root, or the s
 Usage:
     python packaging/windows/make_scoop_manifest.py --version 1.0.0-247062e-brd7c0f95 \
         --zip dist/terrascope-br_1.0.0-247062e-brd7c0f95_windows_x86_64.zip \
-        --url https://github.com/<owner>/terrascope-br/releases/download/<tag>/<zip name> \
+        --url https://github.com/<owner>/TerrascopeBr/releases/download/<tag>/<zip name> \
         --output dist/terrascope.json
 
 The hash is the SHA-256 of the zip, so nothing has to be edited by hand.
@@ -31,7 +31,7 @@ import re
 import zipfile
 from pathlib import Path
 
-HOMEPAGE = "https://github.com/fernandoaugusto21/terrascope-br"
+HOMEPAGE = "https://github.com/fernandoaugusto21/TerrascopeBr"
 DESCRIPTION = ("Terrascope (fernandoaugusto21/Terrascope main) with the terrascope-br plugin: "
                "a Braille terminal map with a BRASIL tab of Brazilian data layers")
 BIN = "terrascope.exe"

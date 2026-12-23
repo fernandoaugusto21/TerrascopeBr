@@ -18,7 +18,7 @@ spec = importlib.util.spec_from_file_location("make_scoop_manifest", SCRIPT)
 scoop = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scoop)
 
-URL = "https://github.com/fernandoaugusto21/terrascope-br/releases/download/windows-x/terrascope-br.zip"
+URL = "https://github.com/fernandoaugusto21/TerrascopeBr/releases/download/windows-x/terrascope-br.zip"
 
 
 def make_zip(path: Path, members: dict[str, bytes]) -> Path:
@@ -42,7 +42,7 @@ def test_the_manifest_points_at_the_exe_at_the_root():
     assert data == {
         "version": "1.0.0",
         "description": scoop.DESCRIPTION,
-        "homepage": "https://github.com/fernandoaugusto21/terrascope-br",
+        "homepage": "https://github.com/fernandoaugusto21/TerrascopeBr",
         "license": "MIT",
         "url": URL,
         "hash": "ab" * 32,

@@ -1,6 +1,6 @@
 English | [Português (Brasil)](README.pt-BR.md)
 
-# terrascope-br
+# TerrascopeBr
 
 The **BRASIL** tab for [Terrascope](https://github.com/a-shygun/Terrascope), as a plugin, with national Brazilian
 sources: IBGE outlines, INPE fire hotspots, IAG-USP earthquakes, INMET warnings, and global rain and city temperatures
@@ -11,7 +11,7 @@ It is one of three packages:
 | Package | What |
 |---|---|
 | [TerrascopeBrCore](https://github.com/fernandoaugusto21/TerrascopeBrCore) (`terrascope-br-core`) | Shared code and the layers both tabs use: IBGE outlines, INMET warnings, global rain and temperature, and the city weather of every municipality (INMET, CPTEC/INPE). No tab. |
-| **terrascope-br** (this one) | The BRASIL tab, INPE fire hotspots and IAG-USP earthquakes; the bundled Windows and Linux builds. |
+| **TerrascopeBr** (this one, distribution `terrascope-br`) | The BRASIL tab, INPE fire hotspots and IAG-USP earthquakes; the bundled Windows and Linux builds. |
 | [TerrascopeRmsp](https://github.com/fernandoaugusto21/TerrascopeRmsp) (`terrascope-rmsp`) | The GRANDE SP tab: Greater São Paulo and state of São Paulo sources (road network, Chuva Online radar, CGE flood risk and city weather of the capital). |
 
 Requires a Terrascope build with layer and tab plugin support (entry points `terrascope.layers` and `terrascope.tabs`),
@@ -23,13 +23,14 @@ the translation support, the home view of tabs and the weather providers. Those 
 
 Each build bundles the Terrascope core and the three packages. Windows (Scoop):
 
-    scoop install https://github.com/fernandoaugusto21/terrascope-br/releases/latest/download/terrascope-br.json
-    scoop uninstall terrascope-br; scoop install <same address>    # to move to a newer build
+    scoop install https://github.com/fernandoaugusto21/TerrascopeBr/releases/latest/download/terrascope-br.json
+    scoop update terrascope-br    # to move to a newer build
 
 The Scoop app is `terrascope-br` (it installs `terrascope.exe`), so it does not clash with the core's own `terrascope`
-app; do not install both. Linux (x86_64 and arm64, glibc 2.35 or newer): download
+app; do not install both. The repository was called `terrascope-br` until 23/12/2026, and GitHub
+redirects the old address, so a build installed from it keeps updating. Linux (x86_64 and arm64, glibc 2.35 or newer): download
 `terrascope-br_<version>_linux_<arch>.tar.gz` from the
-[newest release](https://github.com/fernandoaugusto21/terrascope-br/releases/latest), then:
+[newest release](https://github.com/fernandoaugusto21/TerrascopeBr/releases/latest), then:
 
     tar -xzf terrascope-br_<version>_linux_x86_64.tar.gz    # creates the folder terrascope/
     ./terrascope/terrascope -t brasil

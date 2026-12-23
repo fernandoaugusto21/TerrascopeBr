@@ -46,7 +46,7 @@ BRCORE_REPO = "fernandoaugusto21/TerrascopeBrCore"
 RMSP_REPO = "fernandoaugusto21/TerrascopeRmsp"
 # Changelog groups, in this order; a pull request of any other repository is the plugin's.
 GROUPS = ((CORE_REPO, "Terrascope (core)"), (BRCORE_REPO, "TerrascopeBrCore (shared layers)"),
-          (None, "terrascope-br (plugin)"), (RMSP_REPO, "TerrascopeRmsp (Greater São Paulo)"))
+          (None, "TerrascopeBr (plugin)"), (RMSP_REPO, "TerrascopeRmsp (Greater São Paulo)"))
 PARTS = ("core", "br", "brcore", "rmsp")
 NUMBER = re.compile(r"^0\.(\d+)(?:\.(\d+))?(?:\s|$)")
 SHA = r"([0-9a-f]{7,40})"
