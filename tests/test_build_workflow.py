@@ -109,7 +109,7 @@ def test_the_names_job_resolves_the_three_other_packages_and_names_the_tag_from_
 def test_a_dispatch_from_any_package_or_by_hand_starts_a_build(workflow):
     on = workflow[True]   # YAML reads the key "on" as True
     assert on["repository_dispatch"]["types"] == ["core-main", "brcore-main", "rmsp-main"]
-    assert set(on["workflow_dispatch"]["inputs"]) == {"core_ref", "brcore_ref", "rmsp_ref"}
+    assert set(on["workflow_dispatch"]["inputs"]) == {"core_ref", "brcore_ref", "rmsp_ref", "version"}
     assert on["schedule"]
 
 

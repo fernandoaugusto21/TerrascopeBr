@@ -196,3 +196,28 @@ def test_the_name_command_reads_the_pulls(tmp_path):
     out = subprocess.run([sys.executable, str(SCRIPT), "name", "--releases", str(releases), "--pulls", str(pulls)],
                          capture_output=True, text=True, check=True).stdout.strip()
     assert out == "0.9.1 (PR 29)"
+
+
+def test_a_version_asked_by_hand_replaces_the_next_one():
+    # A feature build that should go out as a patch (the workflow's "version" input).
+    assert release_name.release_name(NAMES, ["Feature"], force="0.9.1") == "0.9.1 (Feature)"
+    assert release_name.release_name(NAMES, ["Feature"], hotfix=True, force="0.12") == "0.12 (Feature)"
+
+
+def test_a_version_asked_by_hand_must_be_well_formed_and_higher():
+    import pytest
+    for bad in ("0.8", "0.9", "1.0.0", "0.10 (x)", "v0.10", "0.9.1.2"):
+        with pytest.raises(ValueError):
+            release_name.release_name(NAMES, ["Feature"], force=bad)
+
+
+def test_the_name_command_takes_a_forced_version_and_refuses_a_lower_one(tmp_path):
+    import json, subprocess, sys
+    releases, pulls = tmp_path / "r.json", tmp_path / "p.json"
+    releases.write_text(json.dumps([{"name": n, "tagName": "x"} for n in NAMES]), encoding="utf-8")
+    pulls.write_text(json.dumps([_pull(30, "fb-feature")]), encoding="utf-8")
+    command = [sys.executable, str(SCRIPT), "name", "--releases", str(releases), "--pulls", str(pulls)]
+    out = subprocess.run([*command, "--force-version", "0.9.1"], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "0.9.1 (PR 30)"
+    refused = subprocess.run([*command, "--force-version", "0.8"], capture_output=True, text=True)
+    assert refused.returncode == 2 and "not higher" in refused.stderr

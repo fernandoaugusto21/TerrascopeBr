@@ -75,7 +75,9 @@ pull request.
    manifest, and the Linux `--onedir` builds for x86_64 and arm64 as `tar.gz` files, published together as one GitHub
    release (a `names` job names it; `publish` waits for every build). The release is named `0.<N> (<pull request titles>)`. When every pull
    request in the build comes from an `hf-*` branch, the release is the next patch instead, `0.<N>.<M>`. The notes list
-   each pull request with its first paragraph and its link.
+   each pull request with its first paragraph and its link. To choose the version by hand (for example a patch made
+   of feature branches), cancel the run the merge or dispatch started and run the workflow by hand with the `version`
+   input: `gh workflow run build-windows.yml -f version=0.13.1`. It must be higher than the latest release's.
 6. Scoop users get the newest build with `releases/latest/download/terrascope-br.json`; Linux users download the
    `tar.gz` of their machine from the release. Only a build of the `main` of the core, TerrascopeBrCore and
    TerrascopeRmsp is marked latest.

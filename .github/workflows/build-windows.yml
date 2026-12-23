@@ -29,6 +29,11 @@ on:
         required: false
         default: main
         type: string
+      version:
+        description: Release version instead of the next one, e.g. 0.13.1 (higher than the latest release's)
+        required: false
+        default: ""
+        type: string
   # Sent when the main branch of another package changes, with its commit in client_payload:
   # core-main (client_payload.core) from the core, brcore-main (client_payload.brcore) from
   # TerrascopeBrCore, rmsp-main (client_payload.rmsp) from TerrascopeRmsp. Each needs a token in
@@ -258,6 +263,7 @@ jobs:
           BRCORE_SHA: ${{ needs.names.outputs.brcore_sha }}
           BR_SHA: ${{ github.sha }}
           RMSP_SHA: ${{ needs.names.outputs.rmsp_sha }}
+          VERSION: ${{ inputs.version }}
         run: |
           # "0.<N> (<pull requests in this build and not in the previous release's>)", "0.<N>.<M> (...)"
           # when every one of them is from a hotfix branch (hf-*), and the changelog for the notes.
@@ -290,7 +296,9 @@ jobs:
               done
             done | jq -s . > "$tmp/pulls.json"
           fi
-          name=$(python3 "$script" name --releases "$tmp/releases.json" --pulls "$tmp/pulls.json")
+          # A version asked by hand (workflow_dispatch) replaces the next one; a lower one fails the run.
+          name=$(python3 "$script" name --releases "$tmp/releases.json" --pulls "$tmp/pulls.json" \
+            ${VERSION:+--force-version "$VERSION"})
           python3 "$script" notes --pulls "$tmp/pulls.json" --version "${name%% *}" \
             --install "https://github.com/$REPO/releases/latest/download/terrascope-br.json" \
             $(for f in release/*_linux_*.tar.gz; do printf -- '--linux-asset %s ' "$(basename "$f")"; done) > "$tmp/notes.md"
