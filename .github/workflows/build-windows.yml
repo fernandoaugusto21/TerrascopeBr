@@ -306,6 +306,14 @@ jobs:
           echo "release name: $name"
           cat "$tmp/notes.md"
 
+      - name: Put the release number in the Scoop manifest
+        env:
+          TITLE: ${{ steps.title.outputs.name }}
+        run: |
+          # "1.0.0-<hashes>" becomes "1.0.0.0.<N>-<hashes>": Scoop compares the dotted part number by
+          # number, so each release is an upgrade (the hashes alone do not sort in build order).
+          python3 packaging/windows/make_scoop_manifest.py --release "${TITLE%% *}" --manifest release/terrascope-br.json
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

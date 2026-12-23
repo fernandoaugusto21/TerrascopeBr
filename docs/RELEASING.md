@@ -80,7 +80,11 @@ pull request.
    input: `gh workflow run build-windows.yml -f version=0.13.1`. It must be higher than the latest release's.
 6. Scoop users get the newest build with `releases/latest/download/terrascope-br.json`; Linux users download the
    `tar.gz` of their machine from the release. Only a build of the `main` of the core, TerrascopeBrCore and
-   TerrascopeRmsp is marked latest.
+   TerrascopeRmsp is marked latest. The manifest's version is the core's version, the release number and the build's
+   commits, for example `1.0.0.0.15-40e1445-br3edd68e-c3af6171-r28125d3`: `scoop update terrascope-br` compares the
+   dotted part number by number, so every release is an upgrade of the one before. Before 0.15 the version had only
+   the commits (`1.0.0-40e1445-...`), and Scoop skipped a build whose core commit sorted lower (issue #38); those
+   versions are older than any numbered one, so no `-f` is needed to leave them.
 
 The weekly road file (`.github/workflows/build-roads.yml`) also runs on pushes to `main` that change its inputs. It
 publishes its own `roads-<time>` release and is not an app release.
