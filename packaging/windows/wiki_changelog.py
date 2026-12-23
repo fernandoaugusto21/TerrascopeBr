@@ -17,7 +17,7 @@ import json
 import re
 from pathlib import Path
 
-REPO = "fernandoaugusto21/terrascope-br"
+REPO = "fernandoaugusto21/TerrascopeBr"
 NAME = re.compile(r"^0\.(\d+)(?:\.(\d+))?(?:\s|$)")
 HEADING = re.compile(r"^## (0\.\d+(?:\.\d+)?)$")
 ROW = re.compile(r"^\| \[(0\.\d+(?:\.\d+)?)\]\(#\d+\) \|")
@@ -92,7 +92,7 @@ def changelog_page(releases: list[dict], previous: str | None = None) -> str:
     lines = [
         "# Changelog",
         "",
-        "The Windows builds of terrascope-br (terrascope.exe with the plugin), newest first. Each version lists the pull",
+        "The Windows builds of TerrascopeBr (terrascope.exe with the plugin), newest first. Each version lists the pull",
         "requests merged since the previous one, in the core (fernandoaugusto21/Terrascope) and in the plugin. A version",
         f"`0.N.M` is a hotfix of `0.N`. The same notes are on each [release](https://github.com/{REPO}/releases).",
         "",

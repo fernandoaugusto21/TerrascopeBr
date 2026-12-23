@@ -11,7 +11,7 @@ wiki = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wiki)
 
 NOTES = ("## {n}: changes\n\n### Terrascope (core)\n\n- **Core change** ([#1](https://example.test/1))\n"
-         "  First paragraph of the pull request.\n\n### terrascope-br (plugin)\n\n- **Plugin change** ([#2](https://example.test/2))\n\n"
+         "  First paragraph of the pull request.\n\n### TerrascopeBr (plugin)\n\n- **Plugin change** ([#2](https://example.test/2))\n\n"
          "---\n\nterrascope.exe with this plugin; the tag names the core and plugin commits it was built from.\n")
 
 
@@ -68,7 +68,7 @@ def test_the_notes_drop_the_heading_and_the_install_footer_and_go_one_level_down
     body = section.split("\n## ", 1)[0]
     assert "## 0.9.2: changes" not in body
     assert "terrascope.exe with this plugin" not in body and "\n---\n" not in body
-    assert "#### Terrascope (core)" in body and "#### terrascope-br (plugin)" in body
+    assert "#### Terrascope (core)" in body and "#### TerrascopeBr (plugin)" in body
     assert not any(line.startswith("### ") for line in body.split("\n"))
     assert "- **Core change** ([#1](https://example.test/1))" in body
 
@@ -82,7 +82,7 @@ def test_windows_line_endings_in_the_notes_are_trimmed_too():
 
 def test_the_anchors_drop_the_dots_and_the_meta_line_has_date_title_and_link():
     page = wiki.changelog_page(RELEASES)
-    tag = "https://github.com/fernandoaugusto21/terrascope-br/releases/tag/windows-bbbbbbb-br2222222"
+    tag = "https://github.com/fernandoaugusto21/TerrascopeBr/releases/tag/windows-bbbbbbb-br2222222"
     assert "| [0.10](#010) | 2026-11-23 10:00 | [windows-ddddddd-br4444444](https://github.com/" in page
     assert "| [0.9.2](#092) | 2026-11-22 10:00 | [windows-bbbbbbb-br2222222](" in page
     assert "| [0.9](#09) | 2026-11-20 10:00 |" in page
@@ -91,8 +91,8 @@ def test_the_anchors_drop_the_dots_and_the_meta_line_has_date_title_and_link():
 
 def test_the_page_starts_with_the_fixed_header_and_the_index():
     page = wiki.changelog_page(RELEASES)
-    assert page.startswith("# Changelog\n\nThe Windows builds of terrascope-br")
-    assert "scoop install https://github.com/fernandoaugusto21/terrascope-br/releases/latest/download/terrascope-br.json" in page
+    assert page.startswith("# Changelog\n\nThe Windows builds of TerrascopeBr")
+    assert "scoop install https://github.com/fernandoaugusto21/TerrascopeBr/releases/latest/download/terrascope-br.json" in page
     assert "| Version | Date (UTC) | Release |\n|---|---|---|\n| [0.10](#010)" in page
     assert page.endswith("\n") and not page.endswith("\n\n")
 

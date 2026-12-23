@@ -1,6 +1,6 @@
 # Releases
 
-How a change reaches a release of terrascope-br, and the rule that protects `main`.
+How a change reaches a release of TerrascopeBr, and the rule that protects `main`.
 
 ## Four packages, one build
 
@@ -10,7 +10,7 @@ A release is one build of four packages, made together by `.github/workflows/bui
 |---|---|---|---|
 | Terrascope (core) | `fernandoaugusto21/Terrascope` | `terrascope` | the app |
 | TerrascopeBrCore | `fernandoaugusto21/TerrascopeBrCore` | `terrascope-br-core` / `terrascope_br_core` | the shared layers (`br_global_rain`, `br_global_temp`, `br_ufs`, `br_municipios`, `br_inmet_alerts`) and the `br` weather provider; no tab |
-| terrascope-br (this repository) | `fernandoaugusto21/terrascope-br` | `terrascope-br` / `terrascope_br` | the BRASIL tab, `br_fires`, `br_quakes` |
+| TerrascopeBr (this repository, `terrascope-br` until 23/12/2026) | `fernandoaugusto21/TerrascopeBr` | `terrascope-br` / `terrascope_br` | the BRASIL tab, `br_fires`, `br_quakes` |
 | TerrascopeRmsp | `fernandoaugusto21/TerrascopeRmsp` | `terrascope-rmsp` / `terrascope_rmsp` | the GRANDE SP tab, `br_viario`, `br_radar`, `br_inundation_cge` (`br_gauges` is inactive and not registered), the `rmsp` weather provider |
 
 The workflow's `names` job resolves the commit of each package: this repository's own commit, and for the three others
@@ -91,7 +91,7 @@ publishes its own `roads-<time>` release and is not an app release.
 
 ## The wiki's Changelog page
 
-The [wiki's Changelog page](https://github.com/fernandoaugusto21/terrascope-br/wiki/Changelog) is regenerated after each Windows release: the last step of the `publish` job in `build-windows.yml` runs `packaging/windows/wiki_changelog.py` on the windows-* releases (their names and notes), and commits the page to the wiki when it changed. The page keeps a version's section after the workflow prunes that build, because it reads the page already in the wiki (`--previous`). A failure of that step is a warning on the run and does not fail the release. To regenerate it by hand, make a `releases.json` with a `{name, tagName, publishedAt, body}` object per windows-* release (`gh release list --json name,tagName,publishedAt`, then `gh release view <tag> --json body` for each body), then run `python packaging/windows/wiki_changelog.py --releases releases.json --previous Changelog.md --out DIR` from a clone of the wiki (`https://github.com/fernandoaugusto21/terrascope-br.wiki.git`) and copy `DIR/Changelog.md` over its `Changelog.md`, commit and push.
+The [wiki's Changelog page](https://github.com/fernandoaugusto21/TerrascopeBr/wiki/Changelog) is regenerated after each Windows release: the last step of the `publish` job in `build-windows.yml` runs `packaging/windows/wiki_changelog.py` on the windows-* releases (their names and notes), and commits the page to the wiki when it changed. The page keeps a version's section after the workflow prunes that build, because it reads the page already in the wiki (`--previous`). A failure of that step is a warning on the run and does not fail the release. To regenerate it by hand, make a `releases.json` with a `{name, tagName, publishedAt, body}` object per windows-* release (`gh release list --json name,tagName,publishedAt`, then `gh release view <tag> --json body` for each body), then run `python packaging/windows/wiki_changelog.py --releases releases.json --previous Changelog.md --out DIR` from a clone of the wiki (`https://github.com/fernandoaugusto21/TerrascopeBr.wiki.git`) and copy `DIR/Changelog.md` over its `Changelog.md`, commit and push.
 
 ## Merge procedure (for scripts and agents)
 

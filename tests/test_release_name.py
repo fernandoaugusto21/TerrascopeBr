@@ -90,7 +90,7 @@ def test_the_notes_group_the_pull_requests_by_repository_in_build_order():
              _pull(30, "fb-t", repo="fernandoaugusto21/Terrascope")]
     text = release_name.notes(pulls, "0.12")
     headings = [line for line in text.splitlines() if line.startswith("### ")]
-    assert headings == ["### Terrascope (core)", "### TerrascopeBrCore (shared layers)", "### terrascope-br (plugin)",
+    assert headings == ["### Terrascope (core)", "### TerrascopeBrCore (shared layers)", "### TerrascopeBr (plugin)",
                         "### TerrascopeRmsp (Greater São Paulo)"]
     assert "[#5](https://github.com/fernandoaugusto21/TerrascopeRmsp/pull/5)" in text
 
@@ -130,7 +130,7 @@ def test_the_windows_prune_step_never_selects_a_road_release():
 NAMES = ["0.8 (a)", "0.9 (b)", "Road network roads-20261122-2247"]
 
 
-def _pull(number, branch, repo="fernandoaugusto21/terrascope-br", body=""):
+def _pull(number, branch, repo="fernandoaugusto21/TerrascopeBr", body=""):
     return {"repo": repo, "number": number, "title": f"PR {number}", "branch": branch, "body": body,
             "url": f"https://github.com/{repo}/pull/{number}"}
 
@@ -158,7 +158,7 @@ def test_the_notes_list_each_pull_request_with_its_link_and_first_paragraph():
              _pull(28, "fb-y", body="  Plugin   change\r\non two lines.\r\n\r\nMore.")]
     text = release_name.notes(pulls, "0.9", "https://example/terrascope-br.json")
     assert text.startswith("## 0.9: changes")
-    core, plugin = text.index("### Terrascope (core)"), text.index("### terrascope-br (plugin)")
+    core, plugin = text.index("### Terrascope (core)"), text.index("### TerrascopeBr (plugin)")
     assert core < plugin
     assert "- **PR 26** ([#26](https://github.com/fernandoaugusto21/Terrascope/pull/26))\n  Core change." in text
     assert "  Plugin change on two lines." in text and "More." not in text and "Details." not in text

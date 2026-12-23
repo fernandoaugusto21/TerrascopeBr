@@ -1,6 +1,6 @@
 [English](README.md) | Português (Brasil)
 
-# terrascope-br
+# TerrascopeBr
 
 A aba **BRASIL** do [Terrascope](https://github.com/a-shygun/Terrascope), como plugin, com fontes brasileiras
 nacionais: contornos do IBGE, focos de queimada do INPE, sismos do IAG-USP, avisos do INMET, e chuva global e
@@ -11,7 +11,7 @@ Ele é um de três pacotes:
 | Pacote | O que tem |
 |---|---|
 | [TerrascopeBrCore](https://github.com/fernandoaugusto21/TerrascopeBrCore) (`terrascope-br-core`) | Código compartilhado e as camadas que as duas abas usam: contornos do IBGE, avisos do INMET, chuva e temperatura globais, e o clima de cada município (INMET, CPTEC/INPE). Sem aba. |
-| **terrascope-br** (este) | A aba BRASIL, os focos de queimada do INPE e os sismos do IAG-USP; os builds únicos de Windows e Linux. |
+| **TerrascopeBr** (este, distribuição `terrascope-br`) | A aba BRASIL, os focos de queimada do INPE e os sismos do IAG-USP; os builds únicos de Windows e Linux. |
 | [TerrascopeRmsp](https://github.com/fernandoaugusto21/TerrascopeRmsp) (`terrascope-rmsp`) | A aba GRANDE SP: fontes da Grande São Paulo e do estado de São Paulo (viário, radar Chuva Online, risco de alagamento do CGE e clima da capital). |
 
 Requer um build do Terrascope com suporte a plugins de camadas e de abas (entry points `terrascope.layers` e
@@ -24,13 +24,14 @@ Requer um build do Terrascope com suporte a plugins de camadas e de abas (entry 
 
 Cada build junta o core do Terrascope e os três pacotes. Windows (Scoop):
 
-    scoop install https://github.com/fernandoaugusto21/terrascope-br/releases/latest/download/terrascope-br.json
-    scoop uninstall terrascope-br; scoop install <same address>    # to move to a newer build
+    scoop install https://github.com/fernandoaugusto21/TerrascopeBr/releases/latest/download/terrascope-br.json
+    scoop update terrascope-br    # para passar a um build mais novo
 
 O app do Scoop se chama `terrascope-br` (ele instala o `terrascope.exe`), para não conflitar com o app `terrascope` do
-próprio core; não instale os dois. Linux (x86_64 e arm64, glibc 2.35 ou mais nova): baixe o
+próprio core; não instale os dois. O repositório se chamava `terrascope-br` até 23/12/2026, e o GitHub
+redireciona o endereço antigo, então um build instalado por ele continua se atualizando. Linux (x86_64 e arm64, glibc 2.35 ou mais nova): baixe o
 `terrascope-br_<versão>_linux_<arch>.tar.gz` da
-[release mais recente](https://github.com/fernandoaugusto21/terrascope-br/releases/latest) e:
+[release mais recente](https://github.com/fernandoaugusto21/TerrascopeBr/releases/latest) e:
 
     tar -xzf terrascope-br_<versão>_linux_x86_64.tar.gz    # cria a pasta terrascope/
     ./terrascope/terrascope -t brasil

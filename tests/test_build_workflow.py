@@ -150,7 +150,7 @@ def test_the_notify_workflow_sends_its_package_with_the_token_and_does_nothing_w
     assert step["env"]["GH_TOKEN"] == "${{ secrets.BUNDLE_DISPATCH_TOKEN }}"
     run = step["run"]
     assert "TerrascopeBrCore) package=brcore" in run and "TerrascopeRmsp) package=rmsp" in run
-    assert run.index('if [ -z "$GH_TOKEN" ]') < run.index("gh api repos/fernandoaugusto21/terrascope-br/dispatches")
+    assert run.index('if [ -z "$GH_TOKEN" ]') < run.index("gh api repos/fernandoaugusto21/TerrascopeBr/dispatches")
     assert '"event_type=$package-main"' in run and '"client_payload[$package]=${{ github.sha }}"' in run
 
 
