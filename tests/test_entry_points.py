@@ -41,7 +41,7 @@ def test_tab_lists_this_package_and_the_core_package_layers_only():
 def test_the_brasil_tab_is_national():
     """The road network, the Chuva Online radar and the CGE are TerrascopeRmsp's GRANDE SP tab."""
     tab = brasil_tabs()[0]
-    assert not {"br_viario", "br_radar", "br_inundation_cge", "br_gauges"} & set(tab["layers"])
+    assert not {"br_viario", "br_radar", "br_pmsp_cge", "br_gauges"} & set(tab["layers"])
     assert tab["zoom_max"] == 256
     assert "CGE" not in tab["attribution"] and "GeoSampa" not in tab["attribution"]
 
