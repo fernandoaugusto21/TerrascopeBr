@@ -88,6 +88,15 @@ def test_publish_waits_for_every_build_and_attaches_all_assets(jobs):
     assert 'gh release create "$TAG" release/*' in script
 
 
+def test_publish_puts_the_release_number_in_the_manifest_before_publishing(jobs):
+    names = [step.get("name") for step in jobs["publish"]["steps"]]
+    rewrite = names.index("Put the release number in the Scoop manifest")
+    assert names.index("Name the release") < rewrite < names.index("Publish the release")
+    step = jobs["publish"]["steps"][rewrite]
+    assert step["env"]["TITLE"] == "${{ steps.title.outputs.name }}"
+    assert '--release "${TITLE%% *}" --manifest release/terrascope-br.json' in step["run"]
+
+
 # ---- the four packages --------------------------------------------------------------------
 
 def test_the_names_job_resolves_the_three_other_packages_and_names_the_tag_from_four_commits(workflow, jobs):
