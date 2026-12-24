@@ -120,3 +120,61 @@ def test_both_sources_failing_keeps_the_last_good_data(cache, monkeypatch):
     layer.reload()
     assert layer.items, "the last good catalogue stays on screen"
     assert layer.status.startswith("update failed:")
+
+
+def counting_sources(monkeypatch, usp, usgs):
+    """fake_sources that also counts the requests sent to each source."""
+    asked = {"usp": 0, "usgs": 0}
+    def get(url, timeout, **kwargs):
+        name = "usp" if url.startswith(iag.QUERY_URL) else "usgs"
+        asked[name] += 1
+        answer = usp if name == "usp" else usgs
+        if isinstance(answer, Exception):
+            raise answer
+        status, body = answer
+        return status, body, {}
+    monkeypatch.setattr(iag, "get", get)
+    return asked
+
+
+def test_after_an_iag_failure_the_retries_ask_only_usgs_until_the_next_cycle(cache, monkeypatch):
+    """#49: the core retries a failed fetch within 15 s to 300 s; the Seismology Centre
+    asked for longer, so IAG-USP waits a full refresh cycle and USGS covers the gap."""
+    clock = [1000.0]
+    monkeypatch.setattr(iag.time, "monotonic", lambda: clock[0])
+    asked = counting_sources(monkeypatch, SourceError("HTTP 503"), SourceError("HTTP 503"))
+    layer = iag.QuakeLayer()
+    layer.enabled = True
+
+    with pytest.raises(SourceError):
+        layer.fetch()
+    assert asked == {"usp": 1, "usgs": 1}
+
+    clock[0] += 300                                   # the core's longest retry wait
+    with pytest.raises(SourceError) as failure:
+        layer.fetch()
+    assert asked == {"usp": 1, "usgs": 2}             # IAG-USP not asked again
+    assert "IAG-USP: HTTP 503" in str(failure.value)  # its last error is still reported
+
+    clock[0] = 1000.0 + layer.refresh_seconds         # a full cycle after the failure
+    asked_usp = asked["usp"]
+    fake_answer = counting_sources(monkeypatch, (200, USP_BODY), SourceError("must not be asked"))
+    layer.fetch()
+    assert fake_answer == {"usp": 1, "usgs": 0} and asked_usp == 1
+    layer.reload()
+    assert layer.source_used == iag.SOURCE_USP
+
+
+def test_a_usgs_answer_during_the_wait_is_kept(cache, monkeypatch):
+    clock = [1000.0]
+    monkeypatch.setattr(iag.time, "monotonic", lambda: clock[0])
+    counting_sources(monkeypatch, SourceError("HTTP 503"), SourceError("HTTP 503"))
+    layer = iag.QuakeLayer()
+    with pytest.raises(SourceError):
+        layer.fetch()
+    clock[0] += 60
+    asked = counting_sources(monkeypatch, SourceError("must not be asked"), (200, usgs_body()))
+    layer.fetch()
+    assert asked == {"usp": 0, "usgs": 1}
+    layer.reload()
+    assert layer.source_used == iag.SOURCE_USGS
