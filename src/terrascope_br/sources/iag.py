@@ -131,7 +131,7 @@ class QuakeLayer(SourceLayer):
     toggle_key = "b"
     source_name = _("IAG-USP quakes, 30 days")
     info_title = _("QUAKE")
-    credit = "Centro de Sismologia do IAG-USP"
+    credit = "IAG-USP"
     refresh_seconds = 1800          # the catalogue changes slowly; the query takes ~12 s
     stale_after_seconds = 24 * 3600
     fetch_timeout = 60.0
@@ -185,8 +185,9 @@ class QuakeLayer(SourceLayer):
         return items, fetched
 
     def credits(self) -> list[str]:
-        """The source of the quakes on the map, on its own credit line (#50): the
-        Seismology Centre asked to be named as the centre, not only as IAG-USP."""
+        """The source of the quakes on the map, on its own credit line above the tab's
+        (#50): the Seismology Centre asked to be named as the centre, not only as the
+        "IAG-USP" of the tab's line, which keeps every source named at all times."""
         if not self.items:
             return []
         if self.source_used == SOURCE_USGS:

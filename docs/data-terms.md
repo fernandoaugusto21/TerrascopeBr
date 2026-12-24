@@ -283,8 +283,8 @@ The BRASIL tab shows its credits in one line at the bottom-left of the map, and 
   layer (section 5).
 - 2026-11-22: `Data: IBGE, INPE, IAG-USP, USGS, INMET, CGE, RainViewer, Open-Meteo, OpenStreetMap` (the road layer,
   section 11).
-- 2026-12-24: `Data: IBGE, INPE, INMET, RainViewer, Open-Meteo, OpenStreetMap`. The earthquake source moved to its
-  layer's own line (below), so the Seismology Centre is named in full without cutting the end of the tab's line.
+- 2026-12-24: the tab's line is unchanged; while the earthquake layer shows quakes, its own line (below) names the
+  Seismology Centre in full, as the centre asked.
 
 Sources shown only now and then are named while they show, on their own lines above the tab's line (with a core that
 has `Layer.credits`):

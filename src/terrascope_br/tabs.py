@@ -6,9 +6,7 @@ from terrascope_br._i18n import _
 
 
 def brasil_tabs() -> list[dict]:
-    # The earthquake source is named by its layer while it shows quakes (QuakeLayer.credits):
-    # the IAG-USP Seismology Center, as the centre asked, or the USGS fallback (#50).
-    attribution = _("Data: IBGE, INPE, INMET, RainViewer, Open-Meteo, OpenStreetMap")
+    attribution = _("Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap")
     return [
         {
             "name": "brasil",
