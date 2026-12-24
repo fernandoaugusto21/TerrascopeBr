@@ -21,6 +21,14 @@ msgstr ""
 msgid "Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap"
 msgstr ""
 
+#: src/terrascope_br/sources/iag.py
+msgid "Quakes: USGS (fallback)"
+msgstr ""
+
+#: src/terrascope_br/sources/iag.py
+msgid "Quakes: IAG-USP Seismology Center"
+msgstr ""
+
 #: src/terrascope_br/tabs.py:15
 msgid "Brazil: state and city outlines, fires, quakes, INMET warnings, and global rain and temperature cropped to Brazil"
 msgstr ""

@@ -178,3 +178,20 @@ def test_a_usgs_answer_during_the_wait_is_kept(cache, monkeypatch):
     assert asked == {"usp": 0, "usgs": 1}
     layer.reload()
     assert layer.source_used == iag.SOURCE_USGS
+
+
+def test_the_quakes_name_their_source_on_their_own_credit_line(cache, monkeypatch):
+    """#50: the Seismology Centre asked to be named as the centre; the USGS fallback is
+    named while it is in use, and a layer with no quakes adds no line."""
+    layer = iag.QuakeLayer()
+    assert layer.credits() == []
+
+    fake_sources(monkeypatch, (200, USP_BODY), SourceError("must not be asked"))
+    refresh(layer)
+    layer.reload()
+    assert layer.credits() == ["Quakes: IAG-USP Seismology Center"]
+
+    fake_sources(monkeypatch, SourceError("HTTP 500"), (200, usgs_body()))
+    refresh(layer)
+    layer.reload()
+    assert layer.credits() == ["Quakes: USGS (fallback)"]

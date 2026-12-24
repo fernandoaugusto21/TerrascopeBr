@@ -202,6 +202,16 @@ class QuakeLayer(SourceLayer):
         self.source_used = source
         return items, fetched
 
+    def credits(self) -> list[str]:
+        """The source of the quakes on the map, on its own credit line above the tab's
+        (#50): the Seismology Centre asked to be named as the centre, not only as the
+        "IAG-USP" of the tab's line, which keeps every source named at all times."""
+        if not self.items:
+            return []
+        if self.source_used == SOURCE_USGS:
+            return [_("Quakes: USGS (fallback)")]
+        return [_("Quakes: IAG-USP Seismology Center")]
+
     def legend_title(self) -> str:
         if self.source_used == SOURCE_USGS:
             return _("USGS quakes (fallback), 30 days")
