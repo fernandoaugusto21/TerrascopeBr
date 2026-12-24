@@ -77,6 +77,8 @@ ao IAG-USP falha (erro de rede, erro HTTP, resposta vazia ou ilegível), a camad
 mesma área e o mesmo período. O título da legenda e a caixa de informações de cada sismo dizem qual fonte está em uso
 (`IAG-USP` ou `USGS (fallback)`, em pt-BR `USGS (reserva)`). Se as duas falharem, a camada mantém os últimos dados
 bons, ou fica vazia com o motivo na legenda quando não há nenhum.
+Depois de uma consulta ao IAG-USP que falhou, o catálogo só é consultado de novo no ciclo seguinte de 30 minutos,
+como pediu o Centro de Sismologia do IAG-USP; as novas tentativas nesse meio-tempo vão só ao feed do USGS.
 
 ## Legenda
 

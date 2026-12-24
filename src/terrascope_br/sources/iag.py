@@ -6,6 +6,10 @@ IAG-USP query fails (network error, HTTP error, empty or unreadable answer),
 the layer uses the USGS feed for the same box and window instead. The source
 in use is written next to the cache, shown in the legend title and in the
 info box of each quake.
+
+After a failed IAG-USP query, the catalogue is not asked again before the next
+30-minute cycle, as the Seismology Centre asked (#49): the retries of a fetch
+that failed both sources go to the USGS feed alone.
 """
 
 from __future__ import annotations
@@ -139,6 +143,14 @@ class QuakeLayer(SourceLayer):
     def __init__(self) -> None:
         super().__init__()
         self.source_used = SOURCE_USP  # set by parse(): the feed the cache holds
+        self._usp_failed_at: float | None = None  # time.monotonic() of the last failed IAG-USP query
+        self._usp_error = ""
+
+    def _usp_waiting(self) -> bool:
+        """True while the last IAG-USP query failed less than a cycle ago (#49): the core
+        retries a failed fetch within seconds to minutes, too soon for the catalogue."""
+        return (self._usp_failed_at is not None
+                and time.monotonic() - self._usp_failed_at < self.refresh_seconds)
 
     def stamp_file(self):
         return store.path("iag", "source.txt")
@@ -150,16 +162,22 @@ class QuakeLayer(SourceLayer):
         return store.path("iag", "usgs_month.geojson")
 
     def fetch(self) -> None:
-        """IAG-USP first; USGS when IAG-USP cannot give a usable table."""
-        try:
-            _status, body, _headers = get(query_url(datetime.now(timezone.utc)), 60.0, min_gap=1.0)
-            parse_text(body.decode("utf-8", "replace"))  # ValueError when not the table
-        except (SourceError, ValueError) as error:
-            usp_error = str(error)
+        """IAG-USP first; USGS when IAG-USP cannot give a usable table, or when its
+        last query failed less than a cycle ago."""
+        if self._usp_waiting():
+            usp_error = self._usp_error
         else:
-            store.write_bytes(self._usp_file(), body)
-            store.write_bytes(self.stamp_file(), SOURCE_USP.encode("utf-8"))
-            return
+            try:
+                _status, body, _headers = get(query_url(datetime.now(timezone.utc)), 60.0, min_gap=1.0)
+                parse_text(body.decode("utf-8", "replace"))  # ValueError when not the table
+            except (SourceError, ValueError) as error:
+                usp_error = self._usp_error = str(error)
+                self._usp_failed_at = time.monotonic()
+            else:
+                self._usp_failed_at = None
+                store.write_bytes(self._usp_file(), body)
+                store.write_bytes(self.stamp_file(), SOURCE_USP.encode("utf-8"))
+                return
         try:
             _status, body, _headers = get(USGS_URL, 30.0, min_gap=1.0)
             parse_usgs(body)  # ValueError when not a feed

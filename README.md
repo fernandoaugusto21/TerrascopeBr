@@ -76,6 +76,8 @@ query fails (network error, HTTP error, empty or unreadable answer), the layer u
 same box and window. The legend title and the info box of each quake say which source is in use
 (`IAG-USP` or `USGS (fallback)`). If both fail, the layer keeps its last good data, or stays empty with the reason in
 the legend when there is none.
+After a failed IAG-USP query, the catalogue is not asked again before the next 30-minute cycle, as the IAG-USP
+Seismology Centre asked; the retries in between go to the USGS feed alone.
 
 ## Legend
 
