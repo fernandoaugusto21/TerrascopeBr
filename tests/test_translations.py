@@ -35,7 +35,7 @@ def test_every_marked_message_has_a_portuguese_translation():
 
 
 def test_texts_follow_the_active_language(language):
-    attribution = "Data: IBGE, INPE, IAG-USP, USGS, INMET, RainViewer, Open-Meteo, OpenStreetMap"
+    attribution = "Data: IBGE, INPE, INMET, RainViewer, Open-Meteo, OpenStreetMap"
     i18n.activate("pt_BR")
     assert _(attribution).startswith("Dados: ")
     i18n.activate("en")

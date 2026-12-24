@@ -88,11 +88,11 @@ Notes:
 
 | Question | Answer | Certainty | Source |
 |---|---|---|---|
-| May free software consume it? | No restriction and no permission found. | none | [About](https://www.moho.iag.usp.br/about/), fetched |
-| Attribution? | Not found. The app credits "IAG-USP" anyway. | none | - |
-| Request limits | Not found. | none | - |
-| Commercial use | Not found. | none | - |
-| Caching | Not found. The centre recommends its Brazilian Seismic Bulletin for a citable list of earthquakes, and says the live catalogue keeps changing and older events can be revised. | low | [Bulletin page](https://www.moho.iag.usp.br/eq/bulletin) and [catalogue](https://moho.iag.usp.br/rq/event), search snippets only |
+| May free software consume it? | Yes: "Não existe contra indicação a este uso." The catalogue is kept for scientific reasons, but "nada impede o seu uso". | high | e-mail reply of the Seismology Centre, 2026-11-23 (kept outside the repository: it has personal contact details) |
+| Attribution? | Asked for: citing IAG-USP is right, but "seria importante indicar o centro de sismologia do iag-usp". The app shows "Quakes: IAG-USP Seismology Center" (pt_BR: "Sismos: Centro de Sismologia do IAG-USP") while the layer shows IAG-USP quakes. | high | same reply |
+| Request limits | A query every 30 minutes "está ok". After a failure, retrying within a second is "inadequado"; the centre suggests a longer wait. The app asks again only in the next 30-minute cycle, using the USGS feed meanwhile. Text/CSV is the preferred format, and the app already asks for `format=text`. | high | same reply |
+| Commercial use | Not stated. | none | - |
+| Caching | Not stated in the reply. The centre recommends its Brazilian Seismic Bulletin for a citable list of earthquakes, and says the live catalogue keeps changing and older events can be revised. | low | [Bulletin page](https://www.moho.iag.usp.br/eq/bulletin) and [catalogue](https://moho.iag.usp.br/rq/event), search snippets only |
 
 Notes:
 
@@ -100,6 +100,8 @@ Notes:
   mission to "Manter e gerenciar um banco de dados sismológicos" (maintain and manage a seismological database).
 - The FDSN data centre listing (`https://www.fdsn.org/datacenters/detail/USP/`) was seen in a search result only.
 - The app sends one query per 30 minutes with a 60 s timeout (`sources/iag.py`).
+- The centre said its page lacks the terms and citation text and that it will add it "assim que tivermos algum tempo",
+  with no date. Until then, the e-mail reply is the only statement.
 
 ## 4. USGS earthquake feed (fallback when IAG-USP fails)
 
@@ -182,12 +184,18 @@ Notes:
 | Responsibility | "O Inmet fornece os dados meteorológicos, contudo, o uso e aplicação desses dados é de responsabilidade do usuário." | high | same page, fetched |
 | Attribution? | Not stated for the data. INMET's publications (management report, climate normals) say reproduction is allowed "desde que citada a fonte e que não seja para venda ou qualquer fim comercial"; that is about those publications, not the API. | low (for the data) | [Relatório de Gestão 2020-2022](https://portal.inmet.gov.br/uploads/notastecnicas/Relat%C3%B3rio-Gest%C3%A3o-Final_um.pdf), search snippet |
 | Licence | None published for the API. INMET's innovation policy (MAPA Portaria 752) prioritises open data. | low | search snippets |
-| Request limits | None published for `apiprevmet3`. The station API (`apitempo`) needs a personal key (token), asked by e-mail (see the README); a period of at most 6 months per request is reported by third parties. | low | third-party projects, search snippets |
+| Request limits | None published for `apiprevmet3`, and the e-mail reply did not answer the question. The station API (`apitempo`) needs a personal key (token); asked by e-mail, it was neither granted nor mentioned in the reply. A period of at most 6 months per request is reported by third parties. | low (limits); high (token not granted) | third-party projects, search snippets; e-mail reply of 2026-11-23 |
 | Commercial use | Not stated for the data. | none | - |
 | Caching | Not stated. | none | - |
 
 Notes:
 
+- E-mail reply of 2026-11-23 (`api@inmet.gov.br`, Coordenação-Geral de Conformidade de Dados Meteorológicos; kept
+  outside the repository): the data are public and free, "observadas as formas e condições de acesso estabelecidas para
+  cada serviço". It points to the portal ("Serviços" → "Dados Meteorológicos") and, for historical series, to BDMEP
+  (`bdmep.inmet.gov.br`, asked by e-mail). Institutions may sign a technical cooperation agreement (ACT) "desde que
+  caracterizados o interesse recíproco, a mútua colaboração e o objeto de cooperação". Limits, citation and licence
+  were not answered. The plugin keeps the keyless route (`apiprevmet3`) as its main one.
 - The privacy page (`portal.inmet.gov.br/pp`) is about personal data (LGPD) only.
 - The plugin names INMET in the tab's credits, in the info box ("forecast INMET") and, while a city with an INMET
   forecast is selected, in the map credit of that city.
@@ -275,12 +283,16 @@ The BRASIL tab shows its credits in one line at the bottom-left of the map, and 
   layer (section 5).
 - 2026-11-22: `Data: IBGE, INPE, IAG-USP, USGS, INMET, CGE, RainViewer, Open-Meteo, OpenStreetMap` (the road layer,
   section 11).
+- 2026-12-24: `Data: IBGE, INPE, INMET, RainViewer, Open-Meteo, OpenStreetMap`. The earthquake source moved to its
+  layer's own line (below), so the Seismology Centre is named in full without cutting the end of the tab's line.
 
 Sources shown only now and then are named while they show, on their own lines above the tab's line (with a core that
 has `Layer.credits`):
 
 - the selected city's weather: `<current source> · forecast <forecast source>: weather of <city>` (pt_BR:
   `...: tempo em <cidade>`), so CPTEC/INPE is named whenever its forecast is on screen, as its terms ask;
+- the earthquakes, while the layer shows any: `Quakes: IAG-USP Seismology Center` (pt_BR: `Sismos: Centro de Sismologia
+  do IAG-USP`), or `Quakes: USGS (fallback)` (pt_BR: `Sismos: USGS (reserva)`) while the fallback feed is in use;
 - the CGE flood-risk regions: `GeoSampa (CC BY-SA 4.0), City of São Paulo` (pt_BR: `..., Prefeitura de São
   Paulo`); with a core that does not draw the layers' credits, `GeoSampa (CC BY-SA 4.0)` goes in the tab's line.
 
@@ -292,7 +304,8 @@ of every credit line and of the footer row (slider and scale bar).
 1. IBGE: read the terms or licence on an IBGE page (the terms address returned HTTP 403); confirm the API licence
    through IBGE's access-to-information channel.
 2. INPE: find the "Termos de uso" page of Programa Queimadas, if one exists.
-3. IAG-USP: ask for a reuse statement covering the FDSN query and the Chuva Online frames.
+3. IAG-USP: the Seismology Centre answered for the FDSN query (section 3). The Chuva Online frames still have no reuse
+   statement.
 4. SP Águas: read the FAQ and the SIBH terms (the FAQ returned a certificate error).
 5. USGS: read the Feed Lifecycle Policy (HTTP 404 here) and the 2022 rate-limit announcement in full.
 6. Decree 8.777/2016, art. 2, III: check the wording on planalto.gov.br.

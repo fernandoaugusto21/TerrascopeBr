@@ -131,7 +131,7 @@ class QuakeLayer(SourceLayer):
     toggle_key = "b"
     source_name = _("IAG-USP quakes, 30 days")
     info_title = _("QUAKE")
-    credit = "IAG-USP"
+    credit = "Centro de Sismologia do IAG-USP"
     refresh_seconds = 1800          # the catalogue changes slowly; the query takes ~12 s
     stale_after_seconds = 24 * 3600
     fetch_timeout = 60.0
@@ -183,6 +183,15 @@ class QuakeLayer(SourceLayer):
             items = parse_text(data.decode("utf-8", "replace")) if data is not None else []
         self.source_used = source
         return items, fetched
+
+    def credits(self) -> list[str]:
+        """The source of the quakes on the map, on its own credit line (#50): the
+        Seismology Centre asked to be named as the centre, not only as IAG-USP."""
+        if not self.items:
+            return []
+        if self.source_used == SOURCE_USGS:
+            return [_("Quakes: USGS (fallback)")]
+        return [_("Quakes: IAG-USP Seismology Center")]
 
     def legend_title(self) -> str:
         if self.source_used == SOURCE_USGS:
