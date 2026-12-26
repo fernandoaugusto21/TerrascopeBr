@@ -1,10 +1,25 @@
 """Test setup: isolated config and cache folders, and the pt_BR catalogue compiled."""
 
+import atexit
+import logging
 import os
 import pathlib
+import shutil
 import tempfile
 
 _ROOT = tempfile.mkdtemp(prefix="terrascope-br-tests-")
+
+
+def _remove_root() -> None:
+    """Every pytest session makes its own folder, with a 4.8 MB copy of the places file in its cache.
+    Remove it on exit, or repeated runs (mutation testing runs one per mutant) fill the disk.
+    Close the log first: on Windows the open terrascope.log keeps the folder from being removed,
+    and logging's own exit handler runs after this one."""
+    logging.shutdown()
+    shutil.rmtree(_ROOT, ignore_errors=True)
+
+
+atexit.register(_remove_root)
 os.environ.setdefault("XDG_CONFIG_HOME", os.path.join(_ROOT, "config"))
 os.environ.setdefault("XDG_CACHE_HOME", os.path.join(_ROOT, "cache"))
 os.environ.pop("terrascope_CONFIG", None)
