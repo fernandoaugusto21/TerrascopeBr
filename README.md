@@ -133,8 +133,9 @@ How a change reaches a release, and why `main` merges wait for the checks, is in
 Each source keeps its own terms. [`docs/data-terms.md`](docs/data-terms.md) lists, for each endpoint the three packages
 read, what the source publishes about reuse, attribution, request limits, commercial use and caching, with the URL and
 access date of every statement. Where a source publishes no terms, the document says so. The credits are shown in the
-BRASIL tab attribution; the selected city's weather source is named on its own map line while it shows (CPTEC/INPE
-whenever its forecast is on screen, as its terms ask).
+BRASIL tab attribution; the selected city's weather sources are named on their own map line while it shows: every
+provider that filled some field, since the core merges them field by field (`CGE + Open-Meteo`; CPTEC/INPE whenever
+its forecast is on screen, as its terms ask).
 
 ## License
 

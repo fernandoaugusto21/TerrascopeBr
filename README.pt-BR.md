@@ -133,8 +133,9 @@ Como uma mudança chega a uma release, e por que o merge na `main` espera as che
 Cada fonte mantém os seus próprios termos. O [`docs/data-terms.md`](docs/data-terms.md) lista, para cada endpoint que
 os três pacotes leem, o que a fonte publica sobre reuso, atribuição, limites de requisições, uso comercial e cache, com
 a URL e a data de acesso de cada afirmação. Onde uma fonte não publica termos, o documento diz isso. Os créditos
-aparecem na atribuição da aba BRASIL; a fonte do clima da cidade selecionada é citada na sua própria linha do mapa
-enquanto aparece (o CPTEC/INPE sempre que a previsão dele está na tela, como os termos dele pedem).
+aparecem na atribuição da aba BRASIL; as fontes do clima da cidade selecionada são citadas na sua própria linha do mapa
+enquanto ela aparece: todos os provedores que preencheram algum campo, já que o core os mescla campo a campo
+(`CGE + Open-Meteo`; o CPTEC/INPE sempre que a previsão dele está na tela, como os termos dele pedem).
 
 ## Licença
 
