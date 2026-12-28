@@ -58,3 +58,10 @@ def test_the_tab_line_names_every_source_once():
 def test_every_layer_key_is_accepted_by_the_core():
     """The core skips a plugin layer whose key the app reserves or another layer uses."""
     testing.check_toggle_keys("terrascope-br-core", "terrascope-br")
+
+
+def test_the_quakes_are_drawn_over_the_inmet_warnings():
+    """#56: the INMET warnings wait for TerrascopeRmsp's Sabesp layer when it is installed; the quake
+    markers must still come after them, not under the warning areas."""
+    names = testing.layer_order()
+    assert names.index("br_inmet_alerts") < names.index("br_quakes")
