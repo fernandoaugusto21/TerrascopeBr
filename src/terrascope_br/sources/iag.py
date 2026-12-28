@@ -139,6 +139,9 @@ class QuakeLayer(SourceLayer):
     refresh_seconds = 1800          # the catalogue changes slowly; the query takes ~12 s
     stale_after_seconds = 24 * 3600
     fetch_timeout = 60.0
+    # Markers over the INMET warning areas: since those wait for the Sabesp layer of
+    # TerrascopeRmsp (draw_after), the entry point order alone left the quakes under them.
+    draw_after = ("br_inmet_alerts",)
 
     def __init__(self) -> None:
         super().__init__()
