@@ -101,7 +101,8 @@ def test_publish_puts_the_release_number_in_the_manifest_before_publishing(jobs)
 
 def test_the_names_job_resolves_the_three_other_packages_and_names_the_tag_from_four_commits(workflow, jobs):
     names = jobs["names"]
-    assert set(names["outputs"]) == {"tag", "core_sha", "brcore_sha", "rmsp_sha", "skip", "latest"}
+    assert set(names["outputs"]) == {"tag", "core_sha", "brcore_sha", "rmsp_sha", "skip", "latest",
+                                     "milestone_version"}
     step = next(step for step in names["steps"] if step.get("id") == "names")
     assert step["env"]["CORE_REF"] == "${{ github.event.client_payload.core || inputs.core_ref || 'main' }}"
     assert step["env"]["BRCORE_REF"] == "${{ github.event.client_payload.brcore || inputs.brcore_ref || 'main' }}"
@@ -126,7 +127,11 @@ def test_a_dispatch_from_any_package_or_by_hand_starts_a_build(workflow):
 
 
 def test_the_release_notes_compare_all_four_repositories(jobs):
-    script = _script(jobs["publish"])
+    # The list of the release's pull requests lives in build_pulls.sh, shared by the publish job
+    # and by the milestone gate of the names job.
+    assert 'packaging/windows/build_pulls.sh "$tmp/releases.json" "$tmp/pulls.json"' in _script(jobs["publish"])
+    assert 'packaging/windows/build_pulls.sh "$tmp/releases.json" "$tmp/pulls.json"' in _script(jobs["names"])
+    script = (ROOT / "packaging" / "windows" / "build_pulls.sh").read_text(encoding="utf-8")
     assert "read -r previous_core previous_br previous_brcore previous_rmsp" in script
     for pair in ('"$CORE_REPO $previous_core $CORE_SHA"', '"$BRCORE_REPO $previous_brcore $BRCORE_SHA"',
                  '"$REPO $previous_br $BR_SHA"', '"$RMSP_REPO $previous_rmsp $RMSP_SHA"'):

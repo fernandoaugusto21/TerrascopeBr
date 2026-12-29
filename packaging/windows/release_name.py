@@ -15,6 +15,10 @@ The summary joins the pull request titles with " + ", cut to MAX_SUMMARY charact
 ("rebuild" when nothing was merged). The notes are the release's changelog: each pull
 request with its link and the first paragraph of its description, core first.
 
+A milestone holds a release back (the gate): when a pull request of the build belongs to a milestone
+named like a version ("0.23.1"), the release waits until no repository has an open issue or pull
+request in a milestone of that name, and then takes that name as its version.
+
 Usage (the workflow passes JSON from `gh`):
     python release_name.py previous --releases releases.json
         prints "<core> <plugin> <brcore> <rmsp>" commits of the previous release, "-" for a part
@@ -27,6 +31,9 @@ Usage (the workflow passes JSON from `gh`):
         than every earlier release's)
     python release_name.py notes --pulls pulls.json --version 0.9.1 [--install URL] [--linux-asset FILE ...]
         prints the release notes (Markdown)
+    python release_name.py gate --pulls pulls.json --milestones milestones.json [--releases releases.json]
+        prints {"wait": [{"title", "open"}...], "version": "0.9.1" or ""} as JSON; pulls.json entries may
+        have "milestone" (its title); milestones.json is a list of {"repo", "title", "state", "open"}
 """
 
 from __future__ import annotations
@@ -52,6 +59,7 @@ NUMBER = re.compile(r"^0\.(\d+)(?:\.(\d+))?(?:\s|$)")
 SHA = r"([0-9a-f]{7,40})"
 TAG = re.compile(rf"^windows-{SHA}-br{SHA}(?:-c{SHA}-r{SHA})?$")
 MERGE = re.compile(r"^Merge pull request #(\d+) ")
+MILESTONE_VERSION = re.compile(r"^0\.(\d+)(?:\.(\d+))?$")
 
 
 def version_of(name: str) -> tuple[int, int] | None:
@@ -142,6 +150,45 @@ def release_name(names: list[str], titles: list[str], hotfix: bool = False, forc
     return f"{version_text(version)} ({summary(titles)})"
 
 
+def milestone_version(title: str) -> str:
+    """The release version a milestone names: "0.23.1" -> "0.23.1", "0.23.0" and "0.23" -> "0.23";
+    "" when its title is not a version (a milestone like "backlog" does not hold a release)."""
+    match = MILESTONE_VERSION.match((title or "").strip())
+    return version_text((int(match.group(1)), int(match.group(2) or 0))) if match else ""
+
+
+def build_milestones(pulls: list[dict]) -> list[str]:
+    """The version milestones of the build's pull requests, in order, each once."""
+    titles: list[str] = []
+    for pull in pulls:
+        title = (pull.get("milestone") or "").strip()
+        if milestone_version(title) and title not in titles:
+            titles.append(title)
+    return titles
+
+
+def gate(pulls: list[dict], milestones: list[dict], names: list[str] | None = None) -> dict:
+    """{"wait": [{"title", "open"}...], "version": str}: the milestones of the build that still have
+    open items (summed over every repository with a milestone of that title), and the version to
+    publish when none has: the highest of the build's milestones, "" when the build has none or when
+    that version is not higher than every earlier release's (`names`; it was published already, so
+    the build takes the next version as usual)."""
+    titles = build_milestones(pulls)
+    wait = []
+    for title in titles:
+        still_open = sum(int(milestone.get("open") or 0) for milestone in milestones
+                         if (milestone.get("title") or "").strip() == title)
+        if still_open:
+            wait.append({"title": title, "open": still_open})
+    versions = [version_of(milestone_version(title)) for title in titles]
+    version = version_text(max(versions)) if versions and not wait else ""
+    if version and names is not None:
+        highest = max((v for name in names if (v := version_of(name)) is not None), default=(0, 0))
+        if version_of(version) <= highest:
+            version = ""
+    return {"wait": wait, "version": version}
+
+
 def first_paragraph(body: str, limit: int = MAX_DESCRIPTION) -> str:
     """The first paragraph of a pull request description, on one line."""
     for paragraph in re.split(r"\n\s*\n", (body or "").replace("\r\n", "\n")):
@@ -188,7 +235,7 @@ def _read(path: Path | None, default):
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("previous", "pulls", "name", "notes", "tag"))
+    parser.add_argument("action", choices=("previous", "pulls", "name", "notes", "tag", "gate"))
     parser.add_argument("--commits", nargs=4, metavar=("CORE", "BR", "BRCORE", "RMSP"), help="tag: the four commits")
     parser.add_argument("--releases", type=Path)
     parser.add_argument("--pulls", type=Path, help="name / notes: JSON list of the build's pull requests")
@@ -198,7 +245,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force-version", default="", help="name: this version instead of the next one")
     parser.add_argument("--install", default="", help="notes: the Scoop manifest URL")
     parser.add_argument("--linux-asset", action="append", default=[], help="notes: a Linux tar.gz of the release")
+    parser.add_argument("--milestones", type=Path, help="gate: JSON list of {repo, title, state, open}")
     args = parser.parse_args(argv)
+    if args.action == "gate":
+        names = [release.get("name") or "" for release in _read(args.releases, []) or []] if args.releases else None
+        print(json.dumps(gate(_read(args.pulls, []) or [], _read(args.milestones, []) or [], names)))
+        return 0
     if args.action == "pulls":
         print(" ".join(str(number) for number in merged_pulls(_read(args.messages, []) or [])))
         return 0
