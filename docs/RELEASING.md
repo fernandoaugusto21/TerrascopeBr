@@ -86,6 +86,26 @@ pull request.
    the commits (`1.0.0-40e1445-...`), and Scoop skipped a build whose core commit sorted lower (issue #38); those
    versions are older than any numbered one, so no `-f` is needed to leave them.
 
+## Fix releases: one release for a milestone
+
+Each merge into a `main` publishes a release, so two fixes merged one after the other would come out as 0.23.1 and
+0.23.2. To ship a set of changes as one release, put every issue and pull request of the set in a milestone named
+after the version, for example `0.23.1`, in each repository involved. The Windows build then holds the release back:
+
+- The `names` job lists the pull requests the release would contain (`packaging/windows/build_pulls.sh`, the same
+  list the release name uses) and reads each one's milestone.
+- While any of the four repositories has an open issue or pull request in a milestone of that name, nothing is
+  built or published. The run shows `waiting for milestone 0.23.1: N open`.
+- The merge that closes the last item publishes the release under the milestone's version. The issues a pull
+  request closes can close a moment after its merge, so the gate looks once more after 45 seconds.
+- After publishing, the workflow closes the milestone in this repository. Its token cannot write to the other
+  repositories: close theirs by hand. An empty milestone holds nothing back.
+
+The gate needs a milestone named `0.<N>` or `0.<N>.<M>` (`0.<N>.0` is the same as `0.<N>`). If that version was
+published already, the release takes the next one, as without a milestone. Other milestones, such as `backlog`,
+and pull requests without one change nothing. The gate is skipped for pull requests, which build without
+publishing, and for a run by hand with the `version` input. The nightly run goes through the gate.
+
 The weekly road file (`.github/workflows/build-roads.yml`) also runs on pushes to `main` that change its inputs. It
 publishes its own `roads-<time>` release and is not an app release.
 

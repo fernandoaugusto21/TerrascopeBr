@@ -221,3 +221,54 @@ def test_the_name_command_takes_a_forced_version_and_refuses_a_lower_one(tmp_pat
     assert out.stdout.strip() == "0.9.1 (PR 30)"
     refused = subprocess.run([*command, "--force-version", "0.8"], capture_output=True, text=True)
     assert refused.returncode == 2 and "not higher" in refused.stderr
+
+
+def test_a_milestone_named_like_a_version_names_the_release():
+    assert release_name.milestone_version("0.23.1") == "0.23.1"
+    assert release_name.milestone_version(" 0.23.0 ") == "0.23"
+    assert release_name.milestone_version("0.23") == "0.23"
+    assert release_name.milestone_version("backlog") == ""
+    assert release_name.milestone_version("1.0.0") == ""     # the releases are 0.<N>[.<M>]
+    assert release_name.milestone_version(None) == ""
+
+
+def _pulls(*milestones):
+    return [{"repo": "r", "number": n, "branch": "hf-x", "milestone": m} for n, m in enumerate(milestones, 1)]
+
+
+def test_the_gate_waits_while_a_milestone_of_the_build_has_open_items_in_any_repository():
+    milestones = [{"repo": "a", "title": "0.23.1", "state": "open", "open": 0},
+                  {"repo": "b", "title": "0.23.1", "state": "open", "open": 2},
+                  {"repo": "b", "title": "0.24.0", "state": "open", "open": 5}]
+    assert release_name.gate(_pulls("0.23.1", None), milestones) == {
+        "wait": [{"title": "0.23.1", "open": 2}], "version": ""}
+
+
+def test_the_gate_lets_a_complete_milestone_through_with_its_version():
+    milestones = [{"repo": "a", "title": "0.23.1", "state": "open", "open": 0},
+                  {"repo": "b", "title": "0.23.1", "state": "closed", "open": 0}]
+    assert release_name.gate(_pulls("0.23.1", "0.23.1", None), milestones) == {"wait": [], "version": "0.23.1"}
+
+
+def test_a_build_without_version_milestones_is_not_held():
+    milestones = [{"repo": "a", "title": "backlog", "state": "open", "open": 9}]
+    assert release_name.gate(_pulls(None, "backlog"), milestones) == {"wait": [], "version": ""}
+    assert release_name.gate([], milestones) == {"wait": [], "version": ""}
+
+
+def test_the_gate_takes_the_highest_complete_milestone_and_skips_a_published_one():
+    pulls = _pulls("0.23.1", "0.23.2")
+    assert release_name.gate(pulls, [])["version"] == "0.23.2"
+    assert release_name.gate(pulls, [], ["0.23.2 (x)", "0.23 (y)"])["version"] == ""
+    assert release_name.gate(pulls, [], ["0.23.1 (x)", "0.23 (y)"])["version"] == "0.23.2"
+
+
+def test_the_gate_action_prints_json(tmp_path, capsys):
+    import json
+    (tmp_path / "pulls.json").write_text(json.dumps(_pulls("0.23.1")), encoding="utf-8")
+    (tmp_path / "milestones.json").write_text(json.dumps([{"repo": "a", "title": "0.23.1", "open": 1}]),
+                                              encoding="utf-8")
+    (tmp_path / "releases.json").write_text(json.dumps([{"name": "0.23 (x)", "tagName": "t"}]), encoding="utf-8")
+    assert release_name.main(["gate", "--pulls", str(tmp_path / "pulls.json"), "--milestones",
+                              str(tmp_path / "milestones.json"), "--releases", str(tmp_path / "releases.json")]) == 0
+    assert json.loads(capsys.readouterr().out) == {"wait": [{"title": "0.23.1", "open": 1}], "version": ""}
