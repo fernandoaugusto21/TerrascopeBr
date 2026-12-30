@@ -11,7 +11,7 @@ from terrascope.api import LayerRender, Marker
 
 from terrascope_br_core import store
 from terrascope_br._i18n import _
-from terrascope_br_core.base import SourceLayer, key
+from terrascope_br_core.base import SourceLayer
 from terrascope_br_core.net import SourceError, get
 
 INDEX_URL = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/10min/"
@@ -20,6 +20,7 @@ WINDOW = timedelta(hours=3)
 CACHE_KEEP = timedelta(hours=4)
 BRASILIA = timezone(timedelta(hours=-3))
 # (age limit in seconds, colour): younger than 1 h, 2 h, otherwise 3 h.
+GLYPH = "*"                         # the mark of a hotspot, on the map and in the legend
 AGE_BANDS = ((3600, "#ff3b30"), (7200, "#ff9500"), (10800, "#ffd60a"))
 
 def file_time(name: str) -> datetime | None:
@@ -69,6 +70,7 @@ def _same_fire(item: dict, selected: dict | None) -> bool:
 class FireLayer(SourceLayer):
     name = "br_fires"
     toggle_key = "f"
+    switch_action = "br_fires.toggle"   # its on/off switch, on the legend line and the key (#64)
     source_name = _("INPE fires, 3 h")
     info_title = _("FIRE")
     credit = "INPE"
@@ -133,15 +135,12 @@ class FireLayer(SourceLayer):
             if cell is None:
                 continue
             markers.append(Marker(cell[0], cell[1], fire_color(now - item["epoch"]),
-                                  glyph="*", item=item, selected=_same_fire(item, self.selected)))
+                                  glyph=GLYPH, item=item, selected=_same_fire(item, self.selected)))
         return LayerRender(None, "#000000", markers=markers)
 
     def legend_key(self):
-        return key(
-            (AGE_BANDS[0][1], _("< 1 h")),
-            (AGE_BANDS[1][1], _("1-2 h")),
-            (AGE_BANDS[2][1], _("2-3 h")),
-        )
+        labels = (_("< 1 h"), _("1-2 h"), _("2-3 h"))
+        return tuple((GLYPH, colour, label) for (_limit, colour), label in zip(AGE_BANDS, labels))
 
     def info_rows(self) -> list[tuple[str, str]]:
         item = self.selected
