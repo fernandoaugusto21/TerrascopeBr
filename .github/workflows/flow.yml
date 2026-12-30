@@ -1,0 +1,46 @@
+name: Branch flow
+
+# Copy of packaging/flow/flow.yml in fernandoaugusto21/TerrascopeBr, the same file in the four
+# Terrascope repositories (docs/RELEASING.md there, "Branches"). main receives pull requests only
+# from develop (a release) or from a hotfix branch (hf-*) of this repository, and develop is
+# released only when it has every change of main, so an urgent fix is not lost.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  flow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the branch
+        env:
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$HEAD_REPO" != "$REPO" ]; then
+            echo "::error::open this pull request into develop: main takes only develop and hf-* branches of $REPO"
+            exit 1
+          fi
+          case "$HEAD" in
+            develop) ;;
+            hf-*) echo "Hotfix: after this merge, bring main back into develop."; exit 0 ;;
+            *) echo "::error::$HEAD goes into develop, not main"; exit 1 ;;
+          esac
+          missing=$(git log --no-merges --oneline origin/develop..origin/main)
+          if [ -n "$missing" ]; then
+            echo "::error::develop does not have these changes of main; merge main into develop first:"
+            echo "$missing"
+            exit 1
+          fi
+          echo "develop has every change of main."
