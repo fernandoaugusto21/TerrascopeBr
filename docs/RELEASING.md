@@ -42,9 +42,35 @@ Each secret is a fine-grained token with "Contents: read and write" on this repo
 `packaging/notify/` here and copied as is to the two repositories (it finds its package from the repository name).
 Without a secret the workflow does nothing, and the daily schedule (06:17 UTC) builds when any `main` has moved.
 
+## Branches
+
+The four repositories follow the same Git Flow:
+
+| Branch | What it is | Receives |
+|---|---|---|
+| `main` | what is released: every merge here starts a Windows build | `develop` (a release) and urgent `hf-*` branches |
+| `develop` | the next release, integrated | `fb-*` and `hf-*` branches, and `main` after an urgent fix |
+| `fb-<topic>` | a feature, cut from `develop` | |
+| `hf-<topic>` | a fix, cut from `develop`; cut from `main` only when it cannot wait for the next release | |
+
+- **A change** goes into `develop` by a pull request, in the milestone of its version. No release comes out of it. The
+  tests of a pull request into `develop` use the `develop` of the other packages, so changes that depend on one another
+  are tested together: merge them in the order core, TerrascopeBrCore, TerrascopeRmsp, TerrascopeBr.
+- **A release** moves `develop` into `main` in each repository that has something new.
+  `packaging/flow/promote.sh 0.23.3` opens those pull requests, in the milestone and with a "Closes" line for each of
+  its open issues (GitHub closes an issue only from a merge into the default branch, `main`). Merge them in the order
+  above, each after its checks pass. The milestone holds the release until the last one (see "Fix releases" below).
+- **An urgent fix** is an `hf-*` branch cut from `main` and merged into `main`, which releases it. Then merge `main`
+  into `develop` by a pull request; until that, the "Branch flow" check refuses the next release.
+- **Merge commits only**, never squash or rebase: the checks and the release notes read the commits. The pull requests
+  that only move `develop` or `main` are left out of the notes and of the release name.
+
+The "Branch flow" workflow (`.github/workflows/flow.yml`, kept in `packaging/flow/` here and copied as is to the other
+repositories) refuses a pull request into `main` from any other branch.
+
 ## The rule: no merge before the checks
 
-`main` is protected. A pull request can be merged only when its checks have run and passed:
+`main` and `develop` are protected. A pull request can be merged only when its checks have run and passed:
 
 - `build`: the Windows build check (`.github/workflows/build-windows.yml`, job "build"; keep this id, the rule names
   it);
@@ -53,7 +79,7 @@ Without a secret the workflow does nothing, and the daily schedule (06:17 UTC) b
 - `test (ubuntu-latest)` and `test (windows-latest)`: the tests (`.github/workflows/ci.yml`).
 
 `names` runs first and is not required on its own (the builds need it). `publish` is skipped on pull requests and is not
-required. TerrascopeBrCore and TerrascopeRmsp protect their own `main` with their own tests; a change there reaches a
+required. The other three repositories protect `main` and `develop` with their own tests; a change there reaches a
 release through the signal above, and this repository's build checks the four together.
 
 Never merge a pull request on "no checks reported". That message means the runs have not been created yet, not that
@@ -65,14 +91,14 @@ pull request.
 
 ## How a change reaches a release
 
-1. Cut a branch from `main`: `hf-<version>` for a hotfix (for example `hf-0.9.3`), or `fb-<topic>` for a feature. The
-   branch name matters for the release name.
-2. Open a pull request into `main`. Its first paragraph is the changelog line of the release: write it in plain words,
+1. Cut a branch from `develop`: `hf-<topic>` for a fix, or `fb-<topic>` for a feature (see "Branches"). The branch
+   name matters for the release name.
+2. Open a pull request into `develop`. Its first paragraph is the changelog line of the release: write it in plain words,
    because the release notes repeat it.
 3. The checks above run on the pull request. They must pass before the merge.
 4. Merge with a merge commit (`Merge pull request #n`). Squash and rebase are not used here.
-5. The merge starts the Windows build on `main`: a standalone `terrascope.exe` (PyInstaller `--onedir`) with its Scoop
-   manifest, and the Linux `--onedir` builds for x86_64 and arm64 as `tar.gz` files, published together as one GitHub
+5. The release pull request, `develop` into `main`, starts the Windows build when it is merged: a standalone
+   `terrascope.exe` (PyInstaller `--onedir`) with its Scoop manifest, and the Linux `--onedir` builds for x86_64 and arm64 as `tar.gz` files, published together as one GitHub
    release (a `names` job names it; `publish` waits for every build). The release is named `0.<N> (<pull request titles>)`. When every pull
    request in the build comes from an `hf-*` branch, the release is the next patch instead, `0.<N>.<M>`. The notes list
    each pull request with its first paragraph and its link. To choose the version by hand (for example a patch made

@@ -82,6 +82,14 @@ def next_number(names: list[str]) -> int:
     return next_version(names)[0]
 
 
+def changes(pulls: list[dict]) -> list[dict]:
+    """The pull requests that bring a change, without the ones that only move branches of one
+    repository (docs/RELEASING.md, "Branches"): develop into main, a release, and main back into
+    develop after a hotfix. What they carry is listed by its own pull requests."""
+    return [pull for pull in pulls if not (
+        pull.get("branch") in ("develop", "main") and pull.get("head_repo") == pull.get("repo"))]
+
+
 def is_hotfix(pulls: list[dict]) -> bool:
     """Every pull request of the build comes from a hotfix branch (and there is one)."""
     return bool(pulls) and all(str(pull.get("branch") or "").startswith(HOTFIX_PREFIX) for pull in pulls)
@@ -255,7 +263,7 @@ def main(argv: list[str] | None = None) -> int:
         print(" ".join(str(number) for number in merged_pulls(_read(args.messages, []) or [])))
         return 0
     if args.action == "notes":
-        print(notes(_read(args.pulls, []) or [], args.version or "", args.install, args.linux_asset), end="")
+        print(notes(changes(_read(args.pulls, []) or []), args.version or "", args.install, args.linux_asset), end="")
         return 0
     if args.action == "tag":
         print(build_tag(*args.commits))
@@ -266,7 +274,7 @@ def main(argv: list[str] | None = None) -> int:
         if build:
             print(*(build[part] or "-" for part in PARTS))
         return 0
-    pulls = _read(args.pulls, []) or []
+    pulls = changes(_read(args.pulls, []) or [])
     titles = [pull.get("title") or "" for pull in pulls] if args.pulls else (_read(args.titles, []) or [])
     try:
         name = release_name([release.get("name") or "" for release in releases], titles, is_hotfix(pulls),

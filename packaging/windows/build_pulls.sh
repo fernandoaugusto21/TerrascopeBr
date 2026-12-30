@@ -2,7 +2,7 @@
 # build_pulls.sh RELEASES_JSON OUT_JSON
 #
 # Writes to OUT_JSON the pull requests in this build and not in the previous release's, as a JSON list
-# of {"repo", "number", "title", "branch", "body", "url", "milestone"} (milestone: its title, or null):
+# of {"repo", "number", "title", "branch", "head_repo", "body", "url", "milestone"} (milestone: its title, or null):
 # core, TerrascopeBrCore, this plugin, TerrascopeRmsp, each in merge order. RELEASES_JSON is
 # `gh release list --json name,tagName`. Used by the milestone gate (names job) and by the release name
 # (publish job), so both see the same pull requests.
@@ -13,7 +13,7 @@ set -euo pipefail
 script="$(dirname "$0")/release_name.py"
 releases=$1
 out=$2
-fields='{repo: $repo, number, title, branch: .head.ref, body, url: .html_url, milestone: .milestone.title}'
+fields='{repo: $repo, number, title, branch: .head.ref, head_repo: .head.repo.full_name, body, url: .html_url, milestone: .milestone.title}'
 previous=$(python3 "$script" previous --releases "$releases")
 if [ -z "$previous" ]; then
   echo "[]" > "$out"

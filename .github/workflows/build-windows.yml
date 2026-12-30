@@ -45,9 +45,10 @@ on:
   schedule:
     - cron: "17 6 * * *"
 
-# One build at a time, so two publishes never race; none is cancelled.
+# One publishing build at a time, so two never race; none is cancelled. Each pull request has its
+# own group: a group keeps one waiting run only, and a pull request must not take a release's place.
 concurrency:
-  group: windows-build
+  group: windows-build${{ github.event_name == 'pull_request' && format('-pr-{0}', github.event.number) || '' }}
   cancel-in-progress: false
 
 permissions:
