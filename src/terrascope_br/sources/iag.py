@@ -23,7 +23,7 @@ from terrascope.api import LayerRender, Marker
 
 from terrascope_br_core import store
 from terrascope_br._i18n import _
-from terrascope_br_core.base import SourceLayer, key
+from terrascope_br_core.base import SourceLayer
 from terrascope_br_core.net import SourceError, get
 
 QUERY_URL = "https://moho.iag.usp.br/fdsnws/event/1/query"
@@ -133,6 +133,7 @@ def parse_usgs(body: bytes) -> list[dict]:
 class QuakeLayer(SourceLayer):
     name = "br_quakes"
     toggle_key = "b"
+    switch_action = "br_quakes.toggle"  # its on/off switch, on the legend line and the key (#64)
     source_name = _("IAG-USP quakes, 30 days")
     info_title = _("QUAKE")
     credit = ("IAG-USP", "USGS")   # USGS: the fallback feed, named on the tab line at all times
@@ -209,7 +210,7 @@ class QuakeLayer(SourceLayer):
         """The source of the quakes on the map, on its own credit line above the tab's
         (#50): the Seismology Centre asked to be named as the centre, not only as the
         "IAG-USP" of the tab's line, which keeps every source named at all times."""
-        if not self.items:
+        if not self.items or not self.shown:
             return []
         if self.source_used == SOURCE_USGS:
             return [_("Quakes: USGS (fallback)")]
@@ -232,12 +233,8 @@ class QuakeLayer(SourceLayer):
         return LayerRender(None, "#000000", markers=markers)
 
     def legend_key(self):
-        return key(
-            (BANDS[0][1], _("< 3")),
-            (BANDS[1][1], _("3-4.4")),
-            (BANDS[2][1], _("4.5-5.9")),
-            (BANDS[3][1], _("6+")),
-        )
+        labels = (_("< 3"), _("3-4.4"), _("4.5-5.9"), _("6+"))
+        return tuple((glyph, colour, label) for (_least, colour, glyph), label in zip(BANDS, labels))
 
     def info_rows(self) -> list[tuple[str, str]]:
         quake = self.selected

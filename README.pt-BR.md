@@ -62,8 +62,11 @@ os outros plugins.
 
 | Camada (`--disable-layer`) | Tecla | Fonte | Atualização | Observações |
 |---|---|---|---|---|
-| `br_fires` | F | INPE Queimadas | 10 min | focos das últimas 3 h |
-| `br_quakes` | B | catálogo do IAG-USP, ou USGS se o IAG-USP falhar | 30 min | últimos 30 dias, Brasil e vizinhos |
+| `br_fires` | F, ou `ligado \| desligado` na legenda | INPE Queimadas | 10 min | focos das últimas 3 h |
+| `br_quakes` | B, ou `ligado \| desligado` na legenda | catálogo do IAG-USP, ou USGS se o IAG-USP falhar | 30 min | últimos 30 dias, Brasil e vizinhos |
+
+Desligada, a camada não desenha nem baixa nada, e o título continua na legenda. A legenda mostra as marcas do mapa: `*`
+para um foco, pela idade, e `o` ou `O` para um sismo, pela magnitude.
 
 A aba também lista as camadas do TerrascopeBrCore: `br_ufs` e `br_municipios` (contornos do IBGE), `br_inmet_alerts`
 (avisos do INMET), `br_global_rain` e `br_global_temp` (chuva e temperaturas das cidades recortadas no Brasil). A
