@@ -62,8 +62,11 @@ plugins.
 
 | Layer (`--disable-layer`) | Key | Source | Refresh | Notes |
 |---|---|---|---|---|
-| `br_fires` | F | INPE Queimadas | 10 min | hotspots of the last 3 h |
-| `br_quakes` | B | IAG-USP catalogue, or USGS if IAG-USP fails | 30 min | last 30 days, Brazil and neighbours |
+| `br_fires` | F, or the legend's `on \| off` | INPE Queimadas | 10 min | hotspots of the last 3 h |
+| `br_quakes` | B, or the legend's `on \| off` | IAG-USP catalogue, or USGS if IAG-USP fails | 30 min | last 30 days, Brazil and neighbours |
+
+Switched off, a layer draws and fetches nothing and keeps its title in the legend. The legend shows the marks of the
+map: `*` for a hotspot, by age, and `o` or `O` for a quake, by magnitude.
 
 The tab also lists TerrascopeBrCore's layers: `br_ufs` and `br_municipios` (IBGE outlines), `br_inmet_alerts` (INMET
 warnings), `br_global_rain` and `br_global_temp` (rain and city temperatures cropped to Brazil). Their documentation,
